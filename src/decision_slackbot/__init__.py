@@ -1,0 +1,2 @@
+"""Decision matrix Slackbot package."""
+

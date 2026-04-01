@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=70", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decision-matrix-slackbot"
+version = "0.1.0"
+description = "Slackbot that ranks options from a Word decision matrix"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "python-docx",
+  "requests",
+  "slack-bolt",
+  "python-dotenv",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest",
+]
+
+[project.scripts]
+decision-slackbot = "decision_slackbot.slackbot:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

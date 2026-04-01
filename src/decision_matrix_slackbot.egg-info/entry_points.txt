@@ -1,0 +1,2 @@
+[console_scripts]
+decision-slackbot = decision_slackbot.slackbot:main

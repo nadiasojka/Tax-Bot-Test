@@ -1,0 +1,7 @@
+python-docx
+requests
+slack-bolt
+python-dotenv
+
+[dev]
+pytest
