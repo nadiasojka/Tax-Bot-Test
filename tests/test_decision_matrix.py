@@ -3,7 +3,11 @@ from pathlib import Path
 import pytest
 from docx import Document
 
-from decision_slackbot.decision_matrix import DecisionMatrixError, rank_options_from_docx
+from decision_slackbot.decision_matrix import (
+    DecisionMatrixError,
+    rank_options_from_docx,
+    rank_options_from_docx_bytes,
+)
 
 
 def _write_matrix_docx(tmp_path: Path, rows: list[list[str]]) -> Path:
@@ -43,3 +47,19 @@ def test_rank_options_raises_for_missing_required_columns(tmp_path: Path) -> Non
 
     with pytest.raises(DecisionMatrixError, match="Criterion/Criteria and Weight"):
         rank_options_from_docx(str(docx_path))
+
+
+def test_rank_options_from_docx_bytes_returns_sorted_results(tmp_path: Path) -> None:
+    matrix = [
+        ["Criterion", "Weight", "Keep Vendor", "Switch Vendor"],
+        ["Cost", "0.6", "6", "9"],
+        ["Security", "0.4", "9", "8"],
+    ]
+    docx_path = _write_matrix_docx(tmp_path, matrix)
+    payload = docx_path.read_bytes()
+
+    ranked = rank_options_from_docx_bytes(payload)
+
+    assert [item.option for item in ranked] == ["Switch Vendor", "Keep Vendor"]
+    assert ranked[0].total_score == pytest.approx(8.6)
+    assert ranked[1].total_score == pytest.approx(7.2)

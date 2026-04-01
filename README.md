@@ -5,7 +5,10 @@ table and returns ranked options using weighted scoring.
 
 ## What it does
 
-- Accepts a `/decision-matrix <docx-path-or-url>` slash command in Slack
+- Accepts a `/decision-matrix` slash command in Slack using:
+  - a path/URL: `/decision-matrix <docx-path-or-url>`
+  - latest uploaded Word file: `/decision-matrix latest`
+  - Slack file URL/ID: `/decision-matrix <slack-file-url-or-id>`
 - Parses the first table in the Word file
 - Expects columns:
   - `Criterion` (or `Criteria`)
@@ -49,12 +52,27 @@ Create or update your Slack app with:
 - OAuth scopes including:
   - `commands`
   - `chat:write`
+  - `files:read` (required to fetch uploaded Word files)
   - `app_mentions:read` (optional but useful)
 - Slash command:
   - `/decision-matrix`
   - Request URL can be a placeholder when using Socket Mode
 
 Install/reinstall the app to your workspace after changing scopes or commands.
+
+## Using uploaded Slack files
+
+1. Upload a `.docx` matrix file to a channel where the bot is present.
+2. Run:
+
+   ```bash
+   /decision-matrix latest
+   ```
+
+You can also pass a specific Slack file link or file ID:
+
+- `/decision-matrix https://files.slack.com/files-pri/.../matrix.docx`
+- `/decision-matrix F0123456789`
 
 ## Run
 

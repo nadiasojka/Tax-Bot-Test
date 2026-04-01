@@ -39,10 +39,18 @@ def _coerce_number(raw: str) -> float:
 
 def _load_docx_from_source(source: str) -> Document:
     if source.startswith(("http://", "https://")):
-        response = requests.get(source, timeout=15)
-        response.raise_for_status()
+        try:
+            response = requests.get(source, timeout=15)
+            response.raise_for_status()
+        except requests.RequestException as exc:
+            raise DecisionMatrixError(
+                f"Failed to download DOCX from URL '{source}'."
+            ) from exc
         return Document(BytesIO(response.content))
-    return Document(source)
+    try:
+        return Document(source)
+    except Exception as exc:
+        raise DecisionMatrixError(f"Failed to open DOCX file at '{source}'.") from exc
 
 
 def _extract_first_table_rows(document: Document) -> List[List[str]]:
@@ -85,17 +93,7 @@ def _option_columns(header: Sequence[str], exclude: Iterable[int]) -> List[int]:
     return option_indices
 
 
-def rank_options_from_docx(source: str) -> List[RankedOption]:
-    """Parse a DOCX decision matrix and return options ranked by total score.
-
-    Expected table format:
-    - First row is headers and includes columns: Criterion (or Criteria), Weight,
-      and one or more option columns.
-    - Each subsequent row has a criterion label, numeric weight, and numeric scores
-      for each option.
-    """
-
-    document = _load_docx_from_source(source)
+def _rank_options_from_document(document: Document) -> List[RankedOption]:
     rows = _extract_first_table_rows(document)
     header = rows[0]
     if len(header) < 3:
@@ -135,4 +133,27 @@ def rank_options_from_docx(source: str) -> List[RankedOption]:
     ]
     ranked.sort(key=lambda item: item.total_score, reverse=True)
     return ranked
+
+
+def rank_options_from_docx(source: str) -> List[RankedOption]:
+    """Parse a DOCX decision matrix and return options ranked by total score.
+
+    Expected table format:
+    - First row is headers and includes columns: Criterion (or Criteria), Weight,
+      and one or more option columns.
+    - Each subsequent row has a criterion label, numeric weight, and numeric scores
+      for each option.
+    """
+
+    document = _load_docx_from_source(source)
+    return _rank_options_from_document(document)
+
+
+def rank_options_from_docx_bytes(content: bytes) -> List[RankedOption]:
+    """Parse a DOCX from bytes and return options ranked by total score."""
+    try:
+        document = Document(BytesIO(content))
+    except Exception as exc:
+        raise DecisionMatrixError("Failed to parse DOCX content from Slack file.") from exc
+    return _rank_options_from_document(document)
 
